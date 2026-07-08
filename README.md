@@ -8,4 +8,4 @@ This project is a Flutter application, an simple app to convert unit, extract fr
 
 ## App
 
-<img src="lib/screen/image.png" height="100px" width="50px"/>
+<img src="lib/screen/image.png" height="200px" width="50px"/>
