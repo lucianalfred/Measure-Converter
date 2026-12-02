@@ -1,158 +1,43 @@
 import 'package:flutter/material.dart';
 
-import 'util/convert_util.dart';
+import 'screens/converter_screen.dart';
+import 'theme/app_theme.dart';
 
-void main() {
-  runApp(MaterialApp(title: 'Measures Converter', home: MyApp()));
-}
+void main() => runApp(const UnitConverterApp());
 
-class MyApp extends StatefulWidget {
+/// Raiz da aplicação. É `StatefulWidget` porque guarda o modo de tema
+/// (claro/escuro), que afecta *toda* a árvore de widgets.
+class UnitConverterApp extends StatefulWidget {
+  const UnitConverterApp({super.key});
+
   @override
-  MyAppState createState() => MyAppState();
+  State<UnitConverterApp> createState() => _UnitConverterAppState();
 }
 
-class MyAppState extends State<MyApp> {
-  double _numberFrom = 0;
-  String? _startMeasure;
-  String? _convertedMeasure;
-  double _result = 0;
-  String _resultMessage = ' ';
+class _UnitConverterAppState extends State<UnitConverterApp> {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  bool get _isDark {
+    if (_themeMode == ThemeMode.system) {
+      final platform = WidgetsBinding.instance.platformDispatcher;
+      return platform.platformBrightness == Brightness.dark;
+    }
+    return _themeMode == ThemeMode.dark;
+  }
+
+  void _toggleTheme() {
+    setState(() => _themeMode = _isDark ? ThemeMode.light : ThemeMode.dark);
+  }
 
   @override
   Widget build(BuildContext context) {
-    double sizeX = MediaQuery.of(context).size.width;
-    double sizeY = MediaQuery.of(context).size.height;
-    final TextStyle inputStyle = TextStyle(
-      fontSize: 20,
-      color: Colors.blue[900],
+    return MaterialApp(
+      title: 'Conversor de Medidas',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: _themeMode,
+      home: ConverterScreen(isDark: _isDark, onToggleTheme: _toggleTheme),
     );
-
-    final TextStyle labelStyle = TextStyle(
-      fontSize: 24,
-      color: Colors.grey[700],
-    );
-
-    final spacer = Padding(padding: EdgeInsets.only(bottom: sizeY / 40));
-
-    final List<String> _measures = [
-      'meters',
-      'kilometers',
-      'grams',
-      'kilograms',
-      'feet',
-      'miles',
-      'pounds (libs)',
-      'ounces',
-    ];
-
-    return Scaffold(
-      appBar: AppBar(title: Text("Measures Converter")),
-      body: Container(
-        width: sizeX,
-        padding: EdgeInsets.all(sizeX / 20),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Text('Value', style: labelStyle),
-              spacer,
-              TextField(
-                style: inputStyle,
-                decoration: InputDecoration(
-                  hintText: "Please Insert a measure to be converted",
-                ),
-                onChanged: (text) {
-                  setState(() {
-                    _numberFrom = double.parse(text);
-                  });
-                },
-              ),
-              spacer,
-              Text('From', style: labelStyle),
-              spacer,
-
-              DropdownButton<String>(
-                isExpanded: true,
-                style: inputStyle,
-                value: _startMeasure,
-                hint: Text("Pleaser Insert the origin measure"),
-                items: _measures.map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value, style: inputStyle),
-                  );
-                }).toList(),
-
-                onChanged: (String? value) {
-                  setState(() {
-                    _startMeasure = value;
-                  });
-                },
-              ),
-
-              spacer,
-              DropdownButton<String>(
-                isExpanded: true,
-                style: inputStyle,
-                value: _convertedMeasure,
-                hint: Text("Pleaser Insert the convert measure"),
-                items: _measures.map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value, style: inputStyle),
-                  );
-                }).toList(),
-                onChanged: (String? value) {
-                  setState(() {
-                    _convertedMeasure = value;
-                  });
-                },
-              ),
-              spacer,
-              ElevatedButton(
-                child: Text("Convert", style: inputStyle),
-                onPressed: () => convert(),
-              ),
-              spacer,
-              Text(_resultMessage, style: labelStyle),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void onStartMeasureChanged(String value) {
-    setState(() {
-      _startMeasure = value;
-    });
-  }
-
-  void onConvertedMeasureChanged(String value) {
-    setState(() {
-      _convertedMeasure = value;
-    });
-  }
-
-  void convert() {
-    if (_startMeasure == null ||
-        _convertedMeasure == null ||
-        _numberFrom == 0) {
-      setState(() {
-        _resultMessage = "Por favor, preenche todos os campos";
-      });
-    }
-    Conversion c = Conversion();
-    double result = c.convert(_numberFrom, _startMeasure, _convertedMeasure);
-    setState(() {
-      _result = result;
-      if (result == 0) {
-        _resultMessage = 'This conversion cannot be performed';
-      } else {
-        _resultMessage =
-            '${_numberFrom.toString()} $_startMeasure are ${_result.toString()} $_convertedMeasure';
-      }
-    });
-
-    return;
   }
 }

@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:unit_converter/main.dart';
+import 'package:unit_converter/models/unit.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('converte metros para quilómetros enquanto se escreve', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const UnitConverterApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Estado inicial: 1 m → 0,001 km
+    expect(find.text('0,001'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.enterText(find.byKey(const Key('input')), '1500');
+    await tester.pumpAndSettle();
+
+    expect(find.text('1,5'), findsOneWidget);
+  });
+
+  testWidgets('o botão trocar inverte as unidades', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+    await tester.enterText(find.byKey(const Key('input')), '2');
+    await tester.tap(find.byKey(const Key('swap')));
+    await tester.pumpAndSettle();
+
+    // Agora é 2 km → 2 000 m
+    expect(find.text('2 000'), findsOneWidget);
+  });
+
+  testWidgets('mudar de categoria muda as unidades', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+    await tester.tap(find.text(UnitCategory.mass.label));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quilogramas'), findsOneWidget);
+    expect(find.text('Gramas'), findsOneWidget);
+    expect(find.text('1 000'), findsOneWidget); // 1 kg = 1 000 g
+  });
+
+  testWidgets('texto inválido mostra erro em vez de rebentar', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+    await tester.enterText(find.byKey(const Key('input')), '1,2,3');
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Número inválido'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
   });
 }
